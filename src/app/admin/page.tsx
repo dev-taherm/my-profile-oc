@@ -169,8 +169,8 @@ export default function AdminDashboard() {
                       name === "views" ? "Views" : "Unique",
                     ]}
                   />
-                  <Bar dataKey="views" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="unique" fill="hsl(var(--primary) / 0.3)" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="views" fill="var(--chart-1)" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="unique" fill="var(--chart-2)" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

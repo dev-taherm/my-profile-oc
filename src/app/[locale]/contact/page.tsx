@@ -113,8 +113,7 @@ export default async function ContactPage({
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(contactPageSchema) }} />
       <Header locale={locale} dict={dict} />
       <main className="flex-1">
-        <div className="container mx-auto px-4 py-16">
-          <PageHeader title={dict.contact.title} subtitle={dict.contact.subtitle} />
+        <div className="container mx-auto px-4 py-12 md:py-16">
           <Breadcrumb
             items={[
               { label: dict.breadcrumbs.home, href: `/${locale}` },
@@ -122,6 +121,7 @@ export default async function ContactPage({
             ]}
             locale={locale}
           />
+          <PageHeader title={dict.contact.title} subtitle={dict.contact.subtitle} />
           <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-12">
             <ContactForm dict={dict} />
             <ContactInfo dict={dict} profile={profile} />

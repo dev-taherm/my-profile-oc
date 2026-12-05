@@ -200,7 +200,7 @@
     "title": "Get in Touch",
     "subtitle": "Have a project in mind or want to discuss opportunities? I'd love to hear from you.",
     "form": {
-    "name": "Taher Mahram",
+      "name": "Your Name",
       "email": "Your Email",
       "subject": "Subject",
       "message": "Your Message",

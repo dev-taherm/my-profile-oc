@@ -4,10 +4,8 @@ import { useState, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { ExternalLink, Search, ChevronDown } from "lucide-react";
+import { ExternalLink, Search, ChevronDown, ArrowUpRight } from "lucide-react";
 import { GithubIcon } from "@/components/shared/Icons";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
@@ -100,25 +98,27 @@ export function ProjectsList({ projects, locale, dict }: ProjectsListProps) {
 
   return (
     <div>
-      <div className="mb-8 flex justify-center">
-        <div className="relative w-full max-w-md">
-          <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+      <div className="mb-8 flex flex-col gap-4 border-y border-border/60 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative w-full max-w-sm">
+          <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder={dict.projects.search}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="ps-10"
+            className="h-10 rounded-full border-border/70 bg-card/60 ps-10 font-mono text-xs"
           />
         </div>
-      </div>
 
-      {(allCategories.length > 0 || allTags.length > 0) && (
-        <div className="mb-8 flex flex-wrap gap-3 justify-center">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="me-1 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+            [ {String(filtered.length).padStart(2, "0")} ]
+          </span>
+
           {allCategories.length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
-                  <button className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm border bg-background hover:bg-accent transition-colors" />
+                  <button className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/60 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground" />
                 }
               >
                 {dict.projects.categories}
@@ -150,7 +150,7 @@ export function ProjectsList({ projects, locale, dict }: ProjectsListProps) {
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
-                  <button className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm border bg-background hover:bg-accent transition-colors" />
+                  <button className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/60 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground" />
                 }
               >
                 {dict.projects.tags}
@@ -178,105 +178,131 @@ export function ProjectsList({ projects, locale, dict }: ProjectsListProps) {
             </DropdownMenu>
           )}
         </div>
-      )}
+      </div>
 
-      <div className="grid md:grid-cols-2 gap-6">
-        {filtered.map((project, index) => {
-          const t = project.translations.find((tr) => tr.locale === locale)
-            || project.translations.find((tr) => tr.locale === "en")
-            || project.translations[0];
+      {filtered.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-border/70 py-20 text-center font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
+          no_projects_found
+        </div>
+      ) : (
+        <div className="grid md:grid-cols-2 gap-5">
+          {filtered.map((project, index) => {
+            const t = project.translations.find((tr) => tr.locale === locale)
+              || project.translations.find((tr) => tr.locale === "en")
+              || project.translations[0];
 
-          if (!t) return null;
+            if (!t) return null;
 
-          return (
-            <motion.div
-              key={project.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              viewport={{ once: true }}
-            >
-              <Link
-                href={`/${locale}/projects/${project.slug}`}
-                className="group block p-6 rounded-xl border bg-card hover:shadow-lg transition-all"
+            const cover = project.projectImages?.[0]?.url;
+
+            return (
+              <motion.article
+                key={project.id}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: index * 0.06 }}
+                viewport={{ once: true }}
+                className="tech-card group flex h-full flex-col overflow-hidden"
               >
-                {project.projectImages?.length > 0 && (
-                  <div className="relative w-full h-40 rounded-md mb-4 overflow-hidden">
+                <div className="relative aspect-[16/9] overflow-hidden border-b border-border/60 bg-muted/40">
+                  {cover ? (
                     <Image
-                      src={project.projectImages[0].url}
+                      src={cover}
                       alt={t.title}
                       fill
                       sizes="(max-width: 768px) 100vw, 50vw"
-                      className="object-cover"
+                      className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                     />
+                  ) : (
+                    <div className="tech-grid-sm absolute inset-0 flex items-center justify-center">
+                      <span className="font-mono text-6xl font-semibold text-foreground/[0.06]">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="absolute inset-0 bg-gradient-to-t from-card/80 via-transparent to-transparent opacity-70" />
+
+                  <div className="absolute inset-x-4 top-4 flex items-start justify-between">
+                    <span className="rounded border border-border/60 bg-background/75 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.16em] text-foreground backdrop-blur-sm">
+                      project_{String(index + 1).padStart(2, "0")}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      {project.featured && (
+                        <span className="rounded border border-primary/30 bg-primary/10 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.16em] text-primary backdrop-blur-sm">
+                          {dict.projects.featured}
+                        </span>
+                      )}
+                      <Link
+                        href={`/${locale}/projects/${project.slug}`}
+                        aria-label={dict.projects.viewProject}
+                        className="grid size-8 place-items-center rounded-full border border-border/70 bg-background/80 text-foreground backdrop-blur-sm transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
+                      >
+                        <ArrowUpRight className="size-3.5" />
+                      </Link>
+                    </div>
                   </div>
-                )}
-                <div className="flex items-start justify-between mb-3">
-                  <h2 className="text-xl font-bold group-hover:text-primary transition-colors">
-                    {t.title}
+                </div>
+
+                <div className="flex flex-1 flex-col p-6">
+                  {project.categories.length > 0 && (
+                    <div className="mb-3 flex flex-wrap gap-x-2 gap-y-1 font-mono text-[9px] uppercase tracking-[0.16em] text-primary">
+                      {project.categories.map((cat) => (
+                        <span key={cat.slug}>{cat.name}</span>
+                      ))}
+                    </div>
+                  )}
+
+                  <h2 className="text-xl font-semibold leading-snug transition-colors duration-300 group-hover:text-primary">
+                    <Link href={`/${locale}/projects/${project.slug}`}>{t.title}</Link>
                   </h2>
-                  {project.featured && (
-                    <Badge variant="default" className="shrink-0">
-                      {dict.projects.featured}
-                    </Badge>
+                  <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-muted-foreground">
+                    {t.description}
+                  </p>
+
+                  {project.tags.length > 0 && (
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      {project.tags.map((tag) => (
+                        <span
+                          key={tag.slug}
+                          className="rounded-full border border-border/60 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-muted-foreground"
+                        >
+                          {tag.name}
+                        </span>
+                      ))}
+                    </div>
                   )}
+
+                  <div className="mt-6 flex flex-wrap gap-2 border-t border-border/60 pt-4">
+                    {project.liveUrl && (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-border/70 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                      >
+                        {dict.projects.viewLive}
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+                    {project.githubUrl && (
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-border/70 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                      >
+                        {dict.projects.viewGithub}
+                        <GithubIcon className="h-3 w-3" />
+                      </a>
+                    )}
+                  </div>
                 </div>
-                <p className="text-muted-foreground mb-4 line-clamp-3">
-                  {t.description}
-                </p>
-                <div className="flex flex-wrap gap-2 mb-4">
-                  {project.categories.map((cat) => (
-                    <Badge key={cat.slug} variant="outline" className="text-xs">
-                      {cat.name}
-                    </Badge>
-                  ))}
-                  {project.tags.map((tag) => (
-                    <Badge key={tag.slug} variant="secondary" className="text-xs">
-                      {tag.name}
-                    </Badge>
-                  ))}
-                </div>
-                <div className="flex gap-3">
-                  {project.liveUrl && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      render={
-                        <a
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                        />
-                      }
-                    >
-                      {dict.projects.viewLive}
-                      <ExternalLink className="ms-1.5 h-3 w-3" />
-                    </Button>
-                  )}
-                  {project.githubUrl && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      render={
-                        <a
-                          href={project.githubUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                        />
-                      }
-                    >
-                      {dict.projects.viewGithub}
-                      <GithubIcon className="ms-1.5 h-3 w-3" />
-                    </Button>
-                  )}
-                </div>
-              </Link>
-            </motion.div>
-          );
-        })}
-      </div>
+              </motion.article>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

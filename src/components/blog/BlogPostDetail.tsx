@@ -5,9 +5,9 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
 import { ArrowLeft, Clock } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { type Locale } from "@/lib/constants";
+import { formatBlogDate } from "@/lib/format-date";
 
 interface BlogPostDetailProps {
   post: {
@@ -41,35 +41,38 @@ export function BlogPostDetail({ post, locale, dict }: BlogPostDetailProps) {
       <Button
         variant="ghost"
         render={<Link href={`/${locale}/blog`} />}
-        className="mb-8"
+        className="mb-8 h-9 rounded-full font-mono text-[10px] uppercase tracking-[0.14em]"
       >
-        <ArrowLeft className={`${locale === "ar" ? "rtl:rotate-180" : ""} h-4 w-4 me-2`} />
+        <ArrowLeft className={`${locale === "ar" ? "rtl:rotate-180" : ""} h-3.5 w-3.5 me-2`} />
         {dict.blog.backToBlog}
       </Button>
 
-      <header className="mb-8">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
-          <Clock className="h-4 w-4" />
+      <header className="mb-8 border-b border-border/60 pb-8">
+        <div className="flex flex-wrap items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground mb-5">
+          <Clock className="h-3.5 w-3.5 text-primary" />
           <span>{post.readingTime} {dict.blog.minRead}</span>
           {post.publishedAt && (
             <>
-              <span>·</span>
+              <span className="text-primary/40">/</span>
               <span>
                 {dict.blog.publishedOn}{" "}
                 <time dateTime={post.publishedAt}>
-                  {new Date(post.publishedAt).toLocaleDateString(locale === "ar" ? "ar-SA" : "en-US")}
+                  {formatBlogDate(post.publishedAt, locale)}
                 </time>
               </span>
             </>
           )}
         </div>
-        <h1 className="text-3xl md:text-4xl font-bold mb-4">{t.title}</h1>
-        <p className="text-lg text-muted-foreground">{t.excerpt}</p>
-        <div className="flex flex-wrap gap-2 mt-4">
+        <h1 className="text-3xl font-semibold leading-tight text-balance md:text-4xl lg:text-5xl">{t.title}</h1>
+        <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">{t.excerpt}</p>
+        <div className="flex flex-wrap gap-2 mt-5">
           {post.tags.map((tag) => (
-            <Badge key={tag.slug} variant="secondary">
+            <span
+              key={tag.slug}
+              className="rounded-full border border-border/60 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.1em] text-muted-foreground"
+            >
               {tag.name}
-            </Badge>
+            </span>
           ))}
         </div>
       </header>

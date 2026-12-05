@@ -3,9 +3,6 @@
 import { useEffect, useState } from "react";
 import { Download, Briefcase, GraduationCap, Award, Languages, Code, Brain, Cloud, Palette } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { type SiteProfileData } from "@/lib/profile";
 
 interface ResumeViewProps {
@@ -19,11 +16,6 @@ interface ResumeViewProps {
       certifications: string;
       languages: string;
     };
-    experience: {
-      neoPlatrix: { company: string; role: string; period: string; highlights: string[] };
-      pixova: { company: string; role: string; period: string; highlights: string[] };
-      khebrat: { company: string; role: string; period: string; highlights: string[] };
-    };
   };
   profile: SiteProfileData;
 }
@@ -34,6 +26,28 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   Cloud,
   Palette,
 };
+
+function SectionHeader({
+  icon: Icon,
+  title,
+  index,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  title: string;
+  index: string;
+}) {
+  return (
+    <div className="mb-5 flex items-center justify-between border-b border-border/60 pb-3">
+      <h2 className="flex items-center gap-2.5 font-mono text-[10px] uppercase tracking-[0.18em] text-foreground">
+        <Icon className="size-4 text-primary" />
+        {title}
+      </h2>
+      <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground/50">
+        / {index}
+      </span>
+    </div>
+  );
+}
 
 export function ResumeView({ dict, profile }: ResumeViewProps) {
   const [resumeUrl, setResumeUrl] = useState<string | null>(null);
@@ -48,136 +62,137 @@ export function ResumeView({ dict, profile }: ResumeViewProps) {
   }, []);
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
-      {resumeUrl && (
-        <div className="flex justify-end">
-          <Button render={<a href={resumeUrl} download />}>
-            <Download className="me-2 h-4 w-4" />
+    <div className="max-w-4xl mx-auto space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-primary">{"//"}</span> candidate.profile · updated 2026
+        </p>
+        {resumeUrl && (
+          <Button
+            render={<a href={resumeUrl} download />}
+            className="h-9 rounded-full px-4 font-mono text-[10px] uppercase tracking-[0.14em]"
+          >
+            <Download className="me-2 h-3.5 w-3.5" />
             {dict.resume.downloadPdf}
           </Button>
-        </div>
-      )}
+        )}
+      </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">{dict.resume.summary}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-muted-foreground leading-relaxed">
-            {profile.resumeSummary || profile.description}
-          </p>
-        </CardContent>
-      </Card>
+      <div className="tech-card p-6 md:p-8">
+        <SectionHeader icon={Code} title={dict.resume.summary} index="01" />
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          {profile.resumeSummary || profile.description}
+        </p>
+      </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg flex items-center gap-2">
-            <Code className="h-5 w-5 text-primary" />
-            {dict.resume.skills}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid sm:grid-cols-2 gap-4">
-            {profile.skillCategories.map((cat) => {
-              const IconComponent = iconMap[cat.icon || "Code"] || Code;
-              return (
-                <div key={cat.id}>
-                  <div className="flex items-center gap-2 mb-2">
-                    <IconComponent className="h-4 w-4 text-primary" />
-                    <span className="font-medium text-sm">{cat.title}</span>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {cat.skills.map((skill) => (
-                      <Badge key={skill} variant="secondary" className="text-xs">
-                        {skill}
-                      </Badge>
-                    ))}
-                  </div>
+      <div className="tech-card p-6 md:p-8">
+        <SectionHeader icon={Code} title={dict.resume.skills} index="02" />
+        <div className="grid sm:grid-cols-2 gap-5">
+          {profile.skillCategories.map((cat) => {
+            const IconComponent = iconMap[cat.icon || "Code"] || Code;
+            return (
+              <div key={cat.id}>
+                <div className="mb-2.5 flex items-center gap-2">
+                  <IconComponent className="h-3.5 w-3.5 text-primary" />
+                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-foreground">
+                    {cat.title}
+                  </span>
                 </div>
-              );
-            })}
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg flex items-center gap-2">
-            <Briefcase className="h-5 w-5 text-primary" />
-            {dict.resume.experience}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          {profile.experiences.map((exp, index) => (
-            <div key={exp.id}>
-              {index > 0 && <Separator className="mb-6" />}
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-2">
-                <h2 className="font-bold text-lg">{exp.role}</h2>
-                <Badge variant="outline">{exp.period}</Badge>
+                <div className="flex flex-wrap gap-1.5">
+                  {cat.skills.map((skill) => (
+                    <span
+                      key={skill}
+                      className="rounded-full border border-border/60 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-muted-foreground"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
               </div>
-              <p className="text-primary text-sm mb-2">{exp.company}</p>
-              <ul className="space-y-1">
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="tech-card p-6 md:p-8">
+        <SectionHeader icon={Briefcase} title={dict.resume.experience} index="03" />
+        <div className="space-y-8">
+          {profile.experiences.map((exp, index) => (
+            <div key={exp.id} className={index > 0 ? "border-t border-border/60 pt-8" : ""}>
+              <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                  <h3 className="font-semibold text-lg leading-snug">{exp.role}</h3>
+                  <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.12em] text-primary">
+                    {exp.company}
+                  </p>
+                </div>
+                <span className="shrink-0 rounded-full border border-border/70 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.1em] text-muted-foreground">
+                  {exp.period}
+                </span>
+              </div>
+              <ul className="mt-4 space-y-2">
                 {exp.highlights.map((h, i) => (
-                  <li key={i} className="text-sm text-muted-foreground flex gap-2">
-                    <span className="text-primary mt-0.5 shrink-0">•</span>
+                  <li key={i} className="flex gap-2.5 text-sm leading-relaxed text-muted-foreground">
+                    <span className="mt-[0.55rem] size-1 shrink-0 rounded-full bg-primary/70" />
                     {h}
                   </li>
                 ))}
               </ul>
             </div>
           ))}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg flex items-center gap-2">
-            <GraduationCap className="h-5 w-5 text-primary" />
-            {dict.resume.education}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {profile.educations.map((edu) => (
-            <div key={edu.id}>
-              <h2 className="font-bold text-lg">{edu.degree}</h2>
-              <p className="text-primary text-sm">{edu.institution}</p>
-              <p className="text-sm text-muted-foreground">{edu.location ? `${edu.location} · ` : ""}{edu.period}</p>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
+      <div className="tech-card p-6 md:p-8">
+        <SectionHeader icon={GraduationCap} title={dict.resume.education} index="04" />
+        {profile.educations.map((edu) => (
+          <div key={edu.id}>
+            <h3 className="font-semibold text-lg leading-snug">{edu.degree}</h3>
+            <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.12em] text-primary">
+              {edu.institution}
+            </p>
+            <p className="mt-1 font-mono text-[10px] text-muted-foreground">
+              {edu.location ? `${edu.location} · ` : ""}
+              {edu.period}
+            </p>
+          </div>
+        ))}
+      </div>
 
-      <div className="grid sm:grid-cols-2 gap-8">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Award className="h-5 w-5 text-primary" />
-              {dict.resume.certifications}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div className="tech-card p-6 md:p-8">
+          <SectionHeader icon={Award} title={dict.resume.certifications} index="05" />
+          <ul className="space-y-3">
             {profile.certifications.map((cert) => (
-              <p key={cert.id} className="text-sm">{cert.title}</p>
+              <li key={cert.id} className="flex gap-2.5 text-sm text-muted-foreground">
+                <span className="mt-[0.55rem] size-1 shrink-0 rounded-full bg-primary/70" />
+                <span>
+                  {cert.title}
+                  {cert.issuer && (
+                    <span className="mt-0.5 block font-mono text-[9px] uppercase tracking-[0.1em] text-muted-foreground/60">
+                      {cert.issuer}
+                      {cert.year ? ` · ${cert.year}` : ""}
+                    </span>
+                  )}
+                </span>
+              </li>
             ))}
-          </CardContent>
-        </Card>
+          </ul>
+        </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Languages className="h-5 w-5 text-primary" />
-              {dict.resume.languages}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
+        <div className="tech-card p-6 md:p-8">
+          <SectionHeader icon={Languages} title={dict.resume.languages} index="06" />
+          <div className="space-y-3">
             {profile.languages.map((lang) => (
-              <div key={lang.id} className="flex justify-between text-sm">
+              <div key={lang.id} className="flex items-center justify-between border-b border-border/40 pb-3 text-sm last:border-0 last:pb-0">
                 <span>{lang.name}</span>
-                <Badge variant="outline">{lang.level}</Badge>
+                <span className="rounded-full border border-border/70 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.1em] text-muted-foreground">
+                  {lang.level}
+                </span>
               </div>
             ))}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
     </div>
   );

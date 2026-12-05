@@ -1,14 +1,21 @@
 import { ImageResponse } from "next/og";
+import { readFile } from "fs/promises";
+import path from "path";
 import { siteConfig } from "@/lib/constants";
 
 export const runtime = "nodejs";
 
 async function loadFont(locale: string): Promise<ArrayBuffer | null> {
-  if (locale === "ar") {
-    const res = await fetch(new URL("/fonts/NotoSansArabic-Regular.ttf", siteConfig.url));
+  if (locale !== "ar") return null;
+
+  try {
+    const buffer = await readFile(path.join(process.cwd(), "public/fonts/IBMPlexSansArabic-Regular.ttf"));
+    return buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength) as ArrayBuffer;
+  } catch {
+    const res = await fetch(new URL("/fonts/IBMPlexSansArabic-Regular.ttf", siteConfig.url));
     if (res.ok) return res.arrayBuffer();
+    return null;
   }
-  return null;
 }
 
 export async function GET(request: Request) {
@@ -18,7 +25,7 @@ export async function GET(request: Request) {
   const locale = searchParams.get("locale") || "en";
 
   const fontData = await loadFont(locale);
-  const fontFamily = locale === "ar" && fontData ? "Noto Sans Arabic" : "sans-serif";
+  const fontFamily = locale === "ar" && fontData ? "IBM Plex Sans Arabic" : "sans-serif";
 
   return new ImageResponse(
     (
@@ -30,11 +37,58 @@ export async function GET(request: Request) {
           flexDirection: "column",
           justifyContent: "center",
           padding: "80px",
-          background: "linear-gradient(135deg, #111111 0%, #1a1a2e 100%)",
-          color: "#ffffff",
+          background: "linear-gradient(135deg, #0b0e10 0%, #0d1713 100%)",
+          color: "#f4f7f4",
           fontFamily,
+          position: "relative",
         }}
       >
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            height: "3px",
+            background: "linear-gradient(90deg, transparent, #5cff9a, transparent)",
+            opacity: 0.8,
+          }}
+        />
+        <div
+          style={{
+            position: "absolute",
+            bottom: "0",
+            left: "0",
+            right: "0",
+            height: "1px",
+            background: "rgba(92, 255, 154, 0.18)",
+          }}
+        />
+
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "12px",
+            position: "absolute",
+            top: "64px",
+            left: "80px",
+            fontSize: "16px",
+            letterSpacing: "0.16em",
+            color: "#8a9a92",
+          }}
+        >
+          <span
+            style={{
+              width: "7px",
+              height: "7px",
+              borderRadius: "99px",
+              background: "#5cff9a",
+            }}
+          />
+          PORTFOLIO / 2026
+        </div>
+
         <div
           style={{
             display: "flex",
@@ -44,52 +98,74 @@ export async function GET(request: Request) {
         >
           <div
             style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "12px",
+              fontSize: "13px",
+              letterSpacing: "0.22em",
+              color: "#5cff9a",
+            }}
+          >
+            <span>{"//"}</span>
+            <span style={{ color: "#9aa7a0" }}>TAHER.MAHRAM</span>
+            <span style={{ color: "rgba(92,255,154,0.35)" }}>—</span>
+            <span style={{ color: "#9aa7a0" }}>SYSTEM.PAGE</span>
+          </div>
+          <div
+            style={{
               fontSize: "64px",
               fontWeight: 700,
               lineHeight: 1.1,
-              letterSpacing: "-0.02em",
+              letterSpacing: locale === "ar" ? "0" : "-0.03em",
+              textAlign: locale === "ar" ? "right" : "left",
             }}
           >
             {title}
           </div>
           <div
             style={{
-              fontSize: "32px",
+              display: "flex",
+              gap: "14px",
+              fontSize: "30px",
               fontWeight: 400,
-              color: "#a0a0b0",
+              color: "#9aa7a0",
               lineHeight: 1.3,
             }}
           >
-            {subtitle}
+            <span style={{ color: "#5cff9a" }}>&gt;</span>
+            <span>{subtitle}</span>
           </div>
         </div>
+
         <div
           style={{
             position: "absolute",
             bottom: "60px",
             left: "80px",
-            fontSize: "24px",
-            color: "#666680",
+            fontSize: "18px",
+            color: "#71807a",
             fontWeight: 400,
+            letterSpacing: "0.08em",
           }}
         >
           {siteConfig.url.replace("https://", "")}
         </div>
         <div
           style={{
-            position: "absolute",
-            top: "60px",
-            right: "80px",
-            width: "48px",
-            height: "48px",
-            borderRadius: "12px",
-            background: "linear-gradient(135deg, #6366f1, #8b5cf6)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            fontSize: "24px",
+            position: "absolute",
+            top: "56px",
+            right: "80px",
+            width: "52px",
+            height: "52px",
+            borderRadius: "12px",
+            background: "rgba(92, 255, 154, 0.08)",
+            border: "1px solid rgba(92, 255, 154, 0.35)",
+            fontSize: "22px",
             fontWeight: 700,
-            color: "#ffffff",
+            color: "#7dffb0",
           }}
         >
           TM
@@ -102,7 +178,7 @@ export async function GET(request: Request) {
       fonts: fontData
         ? [
             {
-              name: "Noto Sans Arabic",
+              name: "IBM Plex Sans Arabic",
               data: fontData,
               style: "normal",
               weight: 400,

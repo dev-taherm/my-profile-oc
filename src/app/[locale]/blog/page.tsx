@@ -103,8 +103,7 @@ export default async function BlogPage({
       }) }} />
       <Header locale={locale} dict={dict} />
       <main className="flex-1">
-        <div className="container mx-auto px-4 py-16">
-          <PageHeader title={dict.blog.title} subtitle={dict.blog.subtitle} />
+        <div className="container mx-auto px-4 py-12 md:py-16">
           <Breadcrumb
             items={[
               { label: dict.breadcrumbs.home, href: `/${locale}` },
@@ -112,6 +111,7 @@ export default async function BlogPage({
             ]}
             locale={locale}
           />
+          <PageHeader title={dict.blog.title} subtitle={dict.blog.subtitle} />
           <BlogList posts={serializedPosts} locale={locale} dict={dict} />
         </div>
       </main>

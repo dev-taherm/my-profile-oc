@@ -109,7 +109,7 @@ export default async function ServiceDetailPage({
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <Header locale={locale} dict={dict} />
       <main className="flex-1">
-        <div className="container mx-auto px-4 py-16">
+        <div className="container mx-auto px-4 py-12 md:py-16">
           <Breadcrumb
             items={[
               { label: dict.breadcrumbs.home, href: `/${locale}` },

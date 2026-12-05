@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { locales, localeConfig, type Locale } from "@/lib/constants";
 import { getSiteProfile } from "@/lib/profile";
@@ -7,16 +6,6 @@ import { getDictionary } from "@/i18n/get-dictionary";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { LocaleSetter } from "@/components/shared/LocaleSetter";
 import "../globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export async function generateStaticParams(): Promise<{ locale: Locale }[]> {
   return locales.map((locale) => ({ locale }));
@@ -91,9 +80,9 @@ export default async function LocaleLayout({
   const locale = rawLocale as Locale;
 
   return (
-    <div className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <div className="h-full antialiased">
       <LocaleSetter locale={locale} />
-      <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+      <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
         <TooltipProvider>{children}</TooltipProvider>
       </ThemeProvider>
     </div>

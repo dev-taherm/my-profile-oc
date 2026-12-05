@@ -4,8 +4,7 @@ import { useState, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { Clock, Search, ChevronDown } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Search, ChevronDown, ArrowUpRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
@@ -15,6 +14,7 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { type Locale } from "@/lib/constants";
+import { formatBlogDate } from "@/lib/format-date";
 
 interface BlogPost {
   id: string;
@@ -96,25 +96,27 @@ export function BlogList({ posts, locale, dict }: BlogListProps) {
 
   return (
     <div>
-      <div className="mb-8 flex justify-center">
-        <div className="relative w-full max-w-md">
-          <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+      <div className="mb-8 flex flex-col gap-4 border-y border-border/60 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative w-full max-w-sm">
+          <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder={dict.blog.search}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="ps-10"
+            className="h-10 rounded-full border-border/70 bg-card/60 ps-10 font-mono text-xs"
           />
         </div>
-      </div>
 
-      {(allCategories.length > 0 || allTags.length > 0) && (
-        <div className="mb-8 flex flex-wrap gap-3 justify-center">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="me-1 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+            [ {String(filtered.length).padStart(2, "0")} ]
+          </span>
+
           {allCategories.length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
-                  <button className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm border bg-background hover:bg-accent transition-colors" />
+                  <button className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/60 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground" />
                 }
               >
                 {dict.blog.categories}
@@ -146,7 +148,7 @@ export function BlogList({ posts, locale, dict }: BlogListProps) {
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
-                  <button className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm border bg-background hover:bg-accent transition-colors" />
+                  <button className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/60 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground" />
                 }
               >
                 {dict.blog.tags}
@@ -174,74 +176,93 @@ export function BlogList({ posts, locale, dict }: BlogListProps) {
             </DropdownMenu>
           )}
         </div>
-      )}
-
-      <div className="grid md:grid-cols-2 gap-6">
-        {filtered.map((post, index) => {
-          const t = post.translations.find((tr) => tr.locale === locale)
-            || post.translations.find((tr) => tr.locale === "en")
-            || post.translations[0];
-
-          if (!t) return null;
-
-          return (
-            <motion.div
-              key={post.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              viewport={{ once: true }}
-            >
-              <Link
-                href={`/${locale}/blog/${post.slug}`}
-                className="group block p-6 rounded-xl border bg-card hover:shadow-lg transition-all"
-              >
-                {post.coverImage && (
-                  <div className="relative w-full h-40 rounded-md mb-4 overflow-hidden">
-                    <Image
-                      src={post.coverImage}
-                      alt={t.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                      className="object-cover"
-                    />
-                  </div>
-                )}
-                <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
-                  <Clock className="h-4 w-4" />
-                  <span>{post.readingTime} {dict.blog.minRead}</span>
-                  {post.publishedAt && (
-                    <>
-                      <span>·</span>
-                      <time dateTime={post.publishedAt}>
-                        {new Date(post.publishedAt).toLocaleDateString(locale === "ar" ? "ar-SA" : "en-US")}
-                      </time>
-                    </>
-                  )}
-                </div>
-                <h2 className="text-xl font-bold mb-2 group-hover:text-primary transition-colors">
-                  {t.title}
-                </h2>
-                <p className="text-muted-foreground mb-4 line-clamp-2">
-                  {t.excerpt}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {post.categories.map((cat) => (
-                    <Badge key={cat.slug} variant="outline" className="text-xs">
-                      {cat.name}
-                    </Badge>
-                  ))}
-                  {post.tags.map((tag) => (
-                    <Badge key={tag.slug} variant="secondary" className="text-xs">
-                      {tag.name}
-                    </Badge>
-                  ))}
-                </div>
-              </Link>
-            </motion.div>
-          );
-        })}
       </div>
+
+      {filtered.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-border/70 py-20 text-center font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
+          no_entries_found
+        </div>
+      ) : (
+        <div>
+          {filtered.map((post, index) => {
+            const t = post.translations.find((tr) => tr.locale === locale)
+              || post.translations.find((tr) => tr.locale === "en")
+              || post.translations[0];
+
+            if (!t) return null;
+
+            return (
+              <motion.article
+                key={post.id}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, delay: index * 0.06 }}
+                viewport={{ once: true }}
+                className="group border-t border-border/60 last:border-b"
+              >
+                <Link
+                  href={`/${locale}/blog/${post.slug}`}
+                  className="grid gap-4 py-7 md:grid-cols-[180px_1fr_auto] md:items-start md:gap-8 md:py-8"
+                >
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground md:flex-col md:items-start md:gap-1.5">
+                    <span className="text-primary">/ {String(index + 1).padStart(2, "0")}</span>
+                    {post.publishedAt && (
+                      <time dateTime={post.publishedAt}>
+                        {formatBlogDate(post.publishedAt, locale)}
+                      </time>
+                    )}
+                    <span>{post.readingTime} {dict.blog.minRead}</span>
+                  </div>
+
+                  <div className="max-w-2xl">
+                    <h2 className="text-xl font-medium leading-snug transition-colors duration-300 group-hover:text-primary md:text-2xl">
+                      {t.title}
+                    </h2>
+                    <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+                      {t.excerpt}
+                    </p>
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      {post.categories.map((cat) => (
+                        <span
+                          key={cat.slug}
+                          className="font-mono text-[9px] uppercase tracking-[0.16em] text-primary"
+                        >
+                          {cat.name}
+                        </span>
+                      ))}
+                      {post.tags.slice(0, 4).map((tag) => (
+                        <span
+                          key={tag.slug}
+                          className="rounded-full border border-border/60 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-muted-foreground"
+                        >
+                          {tag.name}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-4">
+                    {post.coverImage && (
+                      <div className="relative hidden h-20 w-32 overflow-hidden rounded-md border border-border/60 sm:block">
+                        <Image
+                          src={post.coverImage}
+                          alt={t.title}
+                          fill
+                          sizes="128px"
+                          className="object-cover transition-transform duration-700 group-hover:scale-105"
+                        />
+                      </div>
+                    )}
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full border border-border/70 text-muted-foreground transition-all duration-300 group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground">
+                      <ArrowUpRight className="size-4" />
+                    </span>
+                  </div>
+                </Link>
+              </motion.article>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

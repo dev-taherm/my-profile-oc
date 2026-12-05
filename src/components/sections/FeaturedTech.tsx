@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { SectionHeading } from "@/components/shared/SectionHeading";
 import { type SiteProfileData } from "@/lib/profile";
 
 interface FeaturedTechProps {
@@ -15,58 +15,98 @@ interface FeaturedTechProps {
 
 const techColors: Record<string, string> = {
   Python: "#3776AB",
-  Django: "#092E20",
+  Django: "#44B78B",
   FastAPI: "#009688",
   PostgreSQL: "#4169E1",
   Docker: "#2496ED",
   AWS: "#FF9900",
   React: "#61DAFB",
-  "Next.js": "#000000",
+  "Next.js": "#8b8b8b",
   LangChain: "#1C3C3C",
   TypeScript: "#3178C6",
   Tailwind: "#06B6D4",
   Git: "#F05032",
+  Redis: "#DC382D",
+  Celery: "#37814A",
+  OpenAI: "#74AA9C",
+  Chroma: "#FF6B35",
+  FAISS: "#0467DF",
+  Firebase: "#FFCA28",
+  MySQL: "#4479A1",
+  Python3: "#3776AB",
 };
 
 export function FeaturedTech({ dict, profile }: FeaturedTechProps) {
-  const technologies = profile.skillCategories.flatMap((cat) =>
-    cat.skills.map((skill) => ({
-      name: skill,
-      color: techColors[skill] || "#666666",
-    }))
-  );
+  const seen = new Set<string>();
+  const technologies = profile.skillCategories
+    .flatMap((cat) => cat.skills)
+    .filter((skill) => {
+      if (seen.has(skill)) return false;
+      seen.add(skill);
+      return true;
+    })
+    .map((name) => ({
+      name,
+      color: techColors[name] || "var(--primary)",
+    }));
+
   return (
-    <section className="py-16">
-      <div className="container mx-auto px-4">
-        <h2 className="text-2xl font-bold text-center mb-3">
-          {dict.featuredTech.title}
-        </h2>
-        <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-10">
-          {dict.featuredTech.subtitle}
-        </p>
-        <div className="flex flex-wrap justify-center gap-4">
-          {technologies.map((tech, index) => (
-            <motion.div
-              key={tech.name}
-              initial={{ opacity: 0, scale: 0.8 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.4, delay: index * 0.05 }}
-              viewport={{ once: true }}
-              className="tech-pill px-5 py-2.5 rounded-full border bg-card text-sm font-medium shadow-sm hover:shadow-md transition-shadow"
-              style={
-                {
-                  "--tech-border": `${tech.color}30`,
-                  "--tech-dot": tech.color,
-                } as React.CSSProperties
-              }
+    <section className="relative overflow-hidden py-16 md:py-24">
+      <div className="container relative mx-auto px-4 md:px-6">
+        <SectionHeading
+          index="02"
+          label="stack"
+          title={dict.featuredTech.title}
+          subtitle={dict.featuredTech.subtitle}
+        />
+      </div>
+
+      <div className="marquee-mask relative overflow-hidden border-y border-border/60 bg-muted/20 py-5">
+        <div className="marquee items-center gap-8">
+          {[...technologies, ...technologies].map((tech, index) => (
+            <span
+              key={`${tech.name}-${index}`}
+              aria-hidden={index >= technologies.length}
+              className="flex shrink-0 items-center gap-8"
             >
-              <span className="flex items-center gap-2">
+              <span className="flex items-center gap-2.5">
                 <span
-                  className="w-2.5 h-2.5 rounded-full bg-[var(--tech-dot)]"
+                  className="size-1.5 rounded-full"
+                  style={{ backgroundColor: tech.color }}
                 />
-                {tech.name}
+                <span className="font-mono text-sm uppercase tracking-[0.12em] text-foreground/80 md:text-base">
+                  {tech.name}
+                </span>
               </span>
-            </motion.div>
+              <span className="font-mono text-xs text-primary/40">✦</span>
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="container relative mx-auto px-4 md:px-6">
+        <div className="mt-8 grid gap-px overflow-hidden rounded-xl border border-border/60 bg-border/40 sm:grid-cols-2 lg:grid-cols-4">
+          {profile.skillCategories.map((cat, index) => (
+            <div
+              key={cat.id}
+              className="group relative bg-card p-5 transition-colors duration-300 hover:bg-muted/40"
+            >
+              <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.18em]">
+                <span className="text-primary">/ 0{index + 1}</span>
+                <span className="text-muted-foreground/60">
+                  {cat.skills.length} modules
+                </span>
+              </div>
+              <h3 className="mt-5 text-sm font-semibold text-foreground">{cat.title}</h3>
+              <p className="mt-2 font-mono text-[10px] leading-relaxed text-muted-foreground">
+                {cat.skills.slice(0, 6).join(" / ")}
+              </p>
+              <span
+                aria-hidden
+                className="absolute inset-x-5 bottom-0 h-px scale-x-0 bg-primary/50 transition-transform duration-300 group-hover:scale-x-100"
+                style={{ transformOrigin: "left" }}
+              />
+            </div>
           ))}
         </div>
       </div>

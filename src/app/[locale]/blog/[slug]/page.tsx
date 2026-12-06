@@ -32,10 +32,11 @@ export async function generateMetadata({
   if (!t) return {};
 
   const url = `${baseUrl}/${locale}/blog/${slug}`;
+  const description = (t.metaDescription || t.excerpt || t.content || "").slice(0, 160);
 
   return {
-    title: t.title,
-    description: t.excerpt || t.content?.substring(0, 160),
+    title: { absolute: t.title },
+    description,
     alternates: {
       canonical: url,
       languages: {
@@ -46,18 +47,20 @@ export async function generateMetadata({
     },
     openGraph: {
       title: t.title,
-      description: t.excerpt || t.content?.substring(0, 160),
+      description,
       url,
       type: "article",
       publishedTime: post.publishedAt?.toISOString(),
       modifiedTime: post.updatedAt.toISOString(),
-      images: post.coverImage ? [{ url: post.coverImage, width: 1200, height: 630, alt: t.title }] : [{ url: `${baseUrl}/api/og?title=${encodeURIComponent(t.title)}&subtitle=${encodeURIComponent(t.excerpt || "")}&locale=${locale}`, width: 1200, height: 630, alt: t.title }],
+      images: post.coverImage
+        ? [{ url: post.coverImage, width: 1200, height: 630, alt: t.title }]
+        : [{ url: `${baseUrl}/api/og?title=${encodeURIComponent(t.title)}&subtitle=${encodeURIComponent(description.slice(0, 100))}&locale=${locale}`, width: 1200, height: 630, alt: t.title }],
     },
     twitter: {
       card: "summary_large_image",
       title: t.title,
-      description: t.excerpt || t.content?.substring(0, 160),
-      images: [post.coverImage || `${baseUrl}/api/og?title=${encodeURIComponent(t.title)}&subtitle=${encodeURIComponent(t.excerpt || "")}&locale=${locale}`],
+      description,
+      images: [post.coverImage || `${baseUrl}/api/og?title=${encodeURIComponent(t.title)}&subtitle=${encodeURIComponent(description.slice(0, 100))}&locale=${locale}`],
     },
   };
 }
@@ -103,10 +106,11 @@ export default async function BlogPostPage({
     "@context": "https://schema.org",
     "@type": "Article",
     headline: translation.title,
-    description: translation.excerpt || translation.content?.substring(0, 200),
+    description: (translation.metaDescription || translation.excerpt || translation.content)?.substring(0, 300),
     datePublished: post.publishedAt?.toISOString(),
     dateModified: post.updatedAt.toISOString(),
     url: `${baseUrl}/${locale}/blog/${slug}`,
+    mainEntityOfPage: `${baseUrl}/${locale}/blog/${slug}`,
     author: {
       "@type": "Person",
       name: post.author?.name || profile.name,

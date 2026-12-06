@@ -32,10 +32,11 @@ export async function generateMetadata({
   if (!t) return {};
 
   const url = `${baseUrl}/${locale}/projects/${slug}`;
+  const description = (t.metaDescription || t.description || "").slice(0, 160);
 
   return {
-    title: t.title,
-    description: t.description?.substring(0, 160),
+    title: { absolute: t.title },
+    description,
     alternates: {
       canonical: url,
       languages: {
@@ -46,16 +47,16 @@ export async function generateMetadata({
     },
     openGraph: {
       title: t.title,
-      description: t.description?.substring(0, 160),
+      description,
       url,
       type: "website",
-      images: [{ url: `${baseUrl}/api/og?title=${encodeURIComponent(t.title)}&subtitle=${encodeURIComponent(t.description?.substring(0, 100) || "")}&locale=${locale}`, width: 1200, height: 630, alt: t.title }],
+      images: [{ url: `${baseUrl}/api/og?title=${encodeURIComponent(t.title)}&subtitle=${encodeURIComponent(description.slice(0, 100))}&locale=${locale}`, width: 1200, height: 630, alt: t.title }],
     },
     twitter: {
       card: "summary_large_image",
       title: t.title,
-      description: t.description?.substring(0, 160),
-      images: [`${baseUrl}/api/og?title=${encodeURIComponent(t.title)}&subtitle=${encodeURIComponent(t.description?.substring(0, 100) || "")}&locale=${locale}`],
+      description,
+      images: [`${baseUrl}/api/og?title=${encodeURIComponent(t.title)}&subtitle=${encodeURIComponent(description.slice(0, 100))}&locale=${locale}`],
     },
   };
 }
@@ -100,7 +101,7 @@ export default async function ProjectDetailPage({
     "@context": "https://schema.org",
     "@type": "CreativeWork",
     name: translation.title,
-    description: translation.description?.substring(0, 300),
+    description: (translation.metaDescription || translation.description)?.substring(0, 300),
     url: `${baseUrl}/${locale}/projects/${slug}`,
     author: {
       "@type": "Person",

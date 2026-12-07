@@ -27,9 +27,9 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Taher Mahram — Software Engineer",
+  title: "Taher Mahram — Software Engineer, Backend & AI Systems",
   description:
-    "Software Engineer specializing in backend and AI systems, with experience designing scalable, microservices-oriented architectures and integrating LLMs into production workflows",
+    "Backend and AI engineer building Django/DRF platforms and LLM-powered products for enterprise teams across the Gulf and MENA. 4+ years of experience with multi-tenant, RBAC-secured APIs, RAG pipelines, and Arabic legal-tech systems.",
   icons: {
     icon: [
       { url: "/favicon/android-chrome-192x192.png", sizes: "192x192", type: "image/png" },

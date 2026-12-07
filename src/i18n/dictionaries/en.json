@@ -11,9 +11,9 @@
   "hero": {
     "greeting": "Hello, I'm",
     "name": "Taher Mahram",
-    "title": "Software Engineer — Backend & AI Systems",
-    "subtitle": "Building scalable architectures and integrating LLMs into production workflows.",
-    "description": "I design and build robust backend systems, AI-powered applications, and cloud-native architectures. With over 3 years of experience in Python, Django, and LLM engineering, I help businesses transform ideas into production-ready software that scales.",
+    "title": "Software Engineer — Backend & AI Systems (LLM / RAG)",
+    "subtitle": "Building Django/DRF platforms and LLM-powered products for teams across the Gulf and MENA.",
+    "description": "I'm a backend and AI engineer with 4+ years of experience building Django/DRF platforms and LLM-powered products. I've designed multi-tenant, RBAC-secured APIs serving 100+ active users and co-developed an Arabic legal-tech assistant for Saudi legal Q&A.",
     "cta_projects": "View Projects",
     "cta_contact": "Chat on WhatsApp",
     "cta_resume": "Download CV"
@@ -61,8 +61,8 @@
   "about": {
     "title": "About Me",
     "subtitle": "A passionate software engineer building systems that make a difference.",
-    "summary": "Software Engineer specializing in backend and AI systems, with experience designing scalable, microservices-oriented architectures and integrating LLMs into production workflows. Strong background in Django-based platforms, multi-tenant systems, and audit-safe business processes. Experienced with Agile delivery, cloud-native concepts, and building systems that serve real users with measurable impact.",
-    "mission": "My mission is to leverage technology to solve real-world problems, building systems that are not only technically sound but also deliver measurable business value.",
+    "summary": "Backend and AI engineer with 4+ years of experience building Django/DRF platforms and LLM-powered products. Designed multi-tenant, RBAC-secured APIs serving 100+ active users and reduced manual processing time by 40%. Co-developed an Arabic legal-tech assistant for Saudi legal Q&A using OpenAI, Django/DRF, and Next.js, with a focus on reliable, audit-safe systems. Native Arabic speaker with professional English — comfortable working with enterprise clients across the Gulf and MENA region.",
+    "mission": "I build reliable, audit-safe software that turns complex business workflows into measurable outcomes — from multi-tenant platforms to production LLM features.",
     "experience": "Work Experience",
     "education": "Education",
     "certifications": "Certifications & Languages",

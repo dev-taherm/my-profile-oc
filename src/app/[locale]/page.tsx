@@ -27,13 +27,13 @@ export async function generateMetadata({
   const baseUrl = profile.url;
 
   const titles: Record<Locale, string> = {
-    en: `${dict.hero.name} — Software Engineer | Backend & AI Systems`,
-    ar: `${dict.hero.name} — مهندس برمجيات | الأنظمة الخلفية والذكاء الاصطناعي`,
+    en: `${dict.hero.name} — Backend & AI Software Engineer (LLM / RAG)`,
+    ar: `${dict.hero.name} — مهندس برمجيات للأنظمة الخلفية والذكاء الاصطناعي (LLM / RAG)`,
   };
 
   const descriptions: Record<Locale, string> = {
-    en: `${dict.hero.name} is a software engineer specializing in backend development, AI systems, and scalable architectures. View projects, services, and get in touch.`,
-    ar: `${dict.hero.name} مهندس برمجيات متخصص في تطوير الأنظمة الخلفية والذكاء الاصطناعي والهندسة المعمارية القابلة للتوسع. عرض المشاريع والخدمات والتواصل.`,
+    en: `${dict.hero.name} is a backend and AI engineer with 4+ years of experience building Django/DRF platforms and LLM-powered products. He has designed multi-tenant, RBAC-secured APIs and co-developed an Arabic legal-tech assistant for Saudi legal Q&A.`,
+    ar: `${dict.hero.name} مهندس Backend وذكاء اصطناعي بخبرة تتجاوز 4 سنوات في بناء منصات Django/DRF ومنتجات LLM. صمم واجهات API متعددة المستأجرين ومؤمّنة بـ RBAC، وشارك في تطوير مساعد قانوني عربي للأسئلة القانونية السعودية.`,
   };
 
   return {
@@ -52,13 +52,13 @@ export async function generateMetadata({
       description: descriptions[locale],
       url: `${baseUrl}/${locale}`,
       type: "website",
-      images: [{ url: `${baseUrl}/api/og?title=${encodeURIComponent(dict.hero.name)}&subtitle=${encodeURIComponent(locale === "ar" ? "مهندس برمجيات | الأنظمة الخلفية والذكاء الاصطناعي" : "Software Engineer | Backend & AI Systems")}&locale=${locale}`, width: 1200, height: 630 }],
+      images: [{ url: `${baseUrl}/api/og?title=${encodeURIComponent(dict.hero.name)}&subtitle=${encodeURIComponent(locale === "ar" ? "مهندس برمجيات للأنظمة الخلفية والذكاء الاصطناعي (LLM / RAG)" : "Backend & AI Software Engineer (LLM / RAG)")}&locale=${locale}`, width: 1200, height: 630 }],
     },
     twitter: {
       card: "summary_large_image",
       title: titles[locale],
       description: descriptions[locale],
-      images: [`${baseUrl}/api/og?title=${encodeURIComponent(dict.hero.name)}&subtitle=${encodeURIComponent(locale === "ar" ? "مهندس برمجيات | الأنظمة الخلفية والذكاء الاصطناعي" : "Software Engineer | Backend & AI Systems")}&locale=${locale}`],
+      images: [`${baseUrl}/api/og?title=${encodeURIComponent(dict.hero.name)}&subtitle=${encodeURIComponent(locale === "ar" ? "مهندس برمجيات للأنظمة الخلفية والذكاء الاصطناعي (LLM / RAG)" : "Backend & AI Software Engineer (LLM / RAG)")}&locale=${locale}`],
     },
   };
 }

@@ -137,11 +137,11 @@ export function Hero({ locale, dict, profile }: HeroProps) {
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.32, duration: 0.6 }}
-              className="mt-5 flex max-w-xl flex-wrap items-center gap-x-2 font-mono text-base leading-relaxed text-muted-foreground sm:text-lg"
+              className="mt-5 max-w-2xl font-mono text-[15px] leading-relaxed text-muted-foreground sm:text-base"
             >
-              <span className="text-primary">&gt;</span>
+              <span className="text-primary">&gt; </span>
               <span className="text-foreground/90">{dict.hero.title}</span>
-              <span className="cursor-blink inline-block h-[1em] w-[0.55ch] translate-y-[0.12em] bg-primary" />
+              <span className="cursor-blink ms-1 inline-block h-[1em] w-[0.55ch] translate-y-[0.12em] bg-primary" />
             </motion.p>
 
             <motion.p

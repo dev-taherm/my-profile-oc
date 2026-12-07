@@ -262,7 +262,7 @@ export function ProjectsList({ projects, locale, dict }: ProjectsListProps) {
 
                   {project.tags.length > 0 && (
                     <div className="mt-5 flex flex-wrap gap-2">
-                      {project.tags.map((tag) => (
+                      {project.tags.slice(0, 6).map((tag) => (
                         <span
                           key={tag.slug}
                           className="rounded-full border border-border/60 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-muted-foreground"

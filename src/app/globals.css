@@ -606,6 +606,13 @@
   display: block;
 }
 
+/* Keep code readable inside RTL articles */
+[dir="rtl"] .prose pre,
+[dir="rtl"] .prose code {
+  direction: ltr;
+  text-align: left;
+}
+
 /* Tables */
 .prose table {
   border-spacing: 0;

@@ -4,12 +4,44 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { prisma } from "@/lib/prisma";
-import { type Locale } from "@/lib/constants";
+import { type Locale, localeConfig } from "@/lib/constants";
 import { getSiteProfile } from "@/lib/profile";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Breadcrumb } from "@/components/shared/Breadcrumb";
 import { BlogPostDetail } from "@/components/blog/BlogPostDetail";
+
+function extractFaq(content: string) {
+  const heading = content
+    .match(/^## (.+)$/gm)
+    ?.find((line) => /FAQ|الأسئلة الشائعة/i.test(line));
+  if (!heading) return [];
+
+  const start = content.indexOf(heading);
+  const section = content.slice(start).replace(/^## .+\r?\n/, "");
+  const lines = section.split(/\r?\n/);
+  const faqs: { question: string; answer: string }[] = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    const match = lines[i].match(/^\*\*(.+?)\*\*\s*$/);
+    if (!match) continue;
+
+    const answerLines: string[] = [];
+    let j = i + 1;
+    while (j < lines.length && !/^\*\*.+\*\*\s*$/.test(lines[j])) {
+      const line = lines[j].trim();
+      if (line) answerLines.push(line);
+      j++;
+    }
+
+    if (answerLines.length > 0) {
+      faqs.push({ question: match[1].trim(), answer: answerLines.join(" ") });
+    }
+    i = j - 1;
+  }
+
+  return faqs;
+}
 
 export async function generateMetadata({
   params,
@@ -23,7 +55,12 @@ export async function generateMetadata({
 
   const post = await prisma.blogPost.findUnique({
     where: { slug },
-    include: { translations: true },
+    include: {
+      translations: true,
+      tags: true,
+      categories: true,
+      author: { select: { name: true } },
+    },
   });
 
   if (!post) return {};
@@ -33,10 +70,16 @@ export async function generateMetadata({
 
   const url = `${baseUrl}/${locale}/blog/${slug}`;
   const description = (t.metaDescription || t.excerpt || t.content || "").slice(0, 160);
+  const keywords = post.tags.map((tag) => tag.name);
+  const imageUrl = post.coverImage
+    ? (post.coverImage.startsWith("http") ? post.coverImage : `${baseUrl}${post.coverImage}`)
+    : `${baseUrl}/api/og?title=${encodeURIComponent(t.title)}&subtitle=${encodeURIComponent(description.slice(0, 100))}&locale=${locale}`;
 
   return {
     title: { absolute: t.title },
     description,
+    keywords,
+    authors: [{ name: post.author?.name || profile.name, url: baseUrl }],
     alternates: {
       canonical: url,
       languages: {
@@ -49,18 +92,23 @@ export async function generateMetadata({
       title: t.title,
       description,
       url,
+      siteName: profile.name,
+      locale: localeConfig[locale].ogLocale,
       type: "article",
       publishedTime: post.publishedAt?.toISOString(),
       modifiedTime: post.updatedAt.toISOString(),
-      images: post.coverImage
-        ? [{ url: post.coverImage, width: 1200, height: 630, alt: t.title }]
-        : [{ url: `${baseUrl}/api/og?title=${encodeURIComponent(t.title)}&subtitle=${encodeURIComponent(description.slice(0, 100))}&locale=${locale}`, width: 1200, height: 630, alt: t.title }],
+      authors: [post.author?.name || profile.name],
+      section: post.categories[0]?.name,
+      tags: keywords,
+      images: [{ url: imageUrl, width: 1200, height: 630, alt: t.title }],
     },
     twitter: {
       card: "summary_large_image",
+      site: profile.twitterHandle,
+      creator: profile.twitterHandle,
       title: t.title,
       description,
-      images: [post.coverImage || `${baseUrl}/api/og?title=${encodeURIComponent(t.title)}&subtitle=${encodeURIComponent(description.slice(0, 100))}&locale=${locale}`],
+      images: [imageUrl],
     },
   };
 }
@@ -102,6 +150,9 @@ export default async function BlogPostPage({
   };
 
   const baseUrl = profile.url;
+  const articleImage = post.coverImage
+    ? (post.coverImage.startsWith("http") ? post.coverImage : `${baseUrl}${post.coverImage}`)
+    : `${baseUrl}/api/og?title=${encodeURIComponent(translation.title)}&subtitle=${encodeURIComponent((translation.metaDescription || translation.excerpt || translation.content).slice(0, 100))}&locale=${locale}`;
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -121,9 +172,27 @@ export default async function BlogPostPage({
       name: profile.name,
       url: baseUrl,
     },
-    image: post.coverImage || `${baseUrl}/images/profile.jpg`,
+    image: [articleImage],
+    articleSection: post.categories.map((category) => category.name),
+    keywords: post.tags.map((tag) => tag.name).join(", "),
+    wordCount: translation.content.split(/\s+/).filter(Boolean).length,
+    isAccessibleForFree: true,
     inLanguage: locale,
   };
+
+  const faqs = extractFaq(translation.content);
+  const faqSchema = faqs.length > 0 ? {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: faq.answer,
+      },
+    })),
+  } : null;
 
   const breadcrumbSchema = {
     "@context": "https://schema.org",
@@ -139,6 +208,9 @@ export default async function BlogPostPage({
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      {faqSchema && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      )}
       <Header locale={locale} dict={dict} />
       <main className="flex-1">
         <div className="container mx-auto px-4 py-12 md:py-16">

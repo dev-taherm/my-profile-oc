@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
@@ -12,6 +13,7 @@ import { formatBlogDate } from "@/lib/format-date";
 interface BlogPostDetailProps {
   post: {
     slug: string;
+    coverImage: string | null;
     readingTime: number;
     publishedAt: string | null;
     tags: { slug: string; name: string }[];
@@ -76,6 +78,19 @@ export function BlogPostDetail({ post, locale, dict }: BlogPostDetailProps) {
           ))}
         </div>
       </header>
+
+      {post.coverImage && (
+        <div className="relative mb-10 aspect-[1200/630] overflow-hidden rounded-xl border border-border/60 bg-muted">
+          <Image
+            src={post.coverImage}
+            alt={t.title}
+            fill
+            priority
+            sizes="(max-width: 768px) 100vw, 768px"
+            className="object-cover"
+          />
+        </div>
+      )}
 
       <div className="prose prose-lg dark:prose-invert max-w-none">
         <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]}>{t.content}</ReactMarkdown>

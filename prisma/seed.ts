@@ -20,7 +20,7 @@ async function main() {
     update: {},
     create: {
       email: adminEmail,
-      name: "Admin",
+      name: "Taher Mahram",
       password: hashedPassword,
       role: "ADMIN",
     },

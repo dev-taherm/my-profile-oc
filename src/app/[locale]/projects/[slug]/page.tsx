@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { prisma } from "@/lib/prisma";
-import { type Locale } from "@/lib/constants";
+import { type Locale, localeConfig } from "@/lib/constants";
 import { getSiteProfile } from "@/lib/profile";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -23,7 +23,12 @@ export async function generateMetadata({
 
   const project = await prisma.project.findUnique({
     where: { slug },
-    include: { translations: true },
+    include: {
+      translations: true,
+      tags: true,
+      categories: true,
+      projectImages: { orderBy: { order: "asc" }, take: 1 },
+    },
   });
 
   if (!project) return {};
@@ -33,10 +38,16 @@ export async function generateMetadata({
 
   const url = `${baseUrl}/${locale}/projects/${slug}`;
   const description = (t.metaDescription || t.description || "").slice(0, 160);
+  const keywords = project.tags.map((tag) => tag.name);
+  const imageUrl = project.projectImages[0]?.url
+    ? (project.projectImages[0].url.startsWith("http") ? project.projectImages[0].url : `${baseUrl}${project.projectImages[0].url}`)
+    : `${baseUrl}/api/og?title=${encodeURIComponent(t.title)}&subtitle=${encodeURIComponent(description.slice(0, 100))}&locale=${locale}`;
 
   return {
     title: { absolute: t.title },
     description,
+    keywords,
+    authors: [{ name: profile.name, url: baseUrl }],
     alternates: {
       canonical: url,
       languages: {
@@ -49,14 +60,18 @@ export async function generateMetadata({
       title: t.title,
       description,
       url,
+      siteName: profile.name,
+      locale: localeConfig[locale].ogLocale,
       type: "website",
-      images: [{ url: `${baseUrl}/api/og?title=${encodeURIComponent(t.title)}&subtitle=${encodeURIComponent(description.slice(0, 100))}&locale=${locale}`, width: 1200, height: 630, alt: t.title }],
+      images: [{ url: imageUrl, width: 1200, height: 630, alt: t.title }],
     },
     twitter: {
       card: "summary_large_image",
+      site: profile.twitterHandle,
+      creator: profile.twitterHandle,
       title: t.title,
       description,
-      images: [`${baseUrl}/api/og?title=${encodeURIComponent(t.title)}&subtitle=${encodeURIComponent(description.slice(0, 100))}&locale=${locale}`],
+      images: [imageUrl],
     },
   };
 }
@@ -97,6 +112,9 @@ export default async function ProjectDetailPage({
   };
 
   const baseUrl = profile.url;
+  const projectImages = project.projectImages.map((image) =>
+    image.url.startsWith("http") ? image.url : `${baseUrl}${image.url}`
+  );
   const projectSchema = {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
@@ -108,7 +126,11 @@ export default async function ProjectDetailPage({
       name: profile.name,
       url: baseUrl,
     },
+    datePublished: project.createdAt.toISOString(),
     dateModified: project.updatedAt.toISOString(),
+    image: projectImages.length > 0 ? projectImages : [`${baseUrl}/api/og?title=${encodeURIComponent(translation.title)}&locale=${locale}`],
+    genre: project.categories.map((category) => category.name),
+    keywords: project.tags.map((tag) => tag.name).join(", "),
     inLanguage: locale,
   };
 

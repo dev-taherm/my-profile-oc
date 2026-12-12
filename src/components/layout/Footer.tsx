@@ -9,6 +9,7 @@ import {
 } from "@/components/shared/Icons";
 import { type Locale, navItems } from "@/lib/constants";
 import { type SiteProfileData } from "@/lib/profile";
+import { LogoMark } from "@/components/shared/LogoMark";
 
 interface FooterProps {
   locale: Locale;
@@ -44,8 +45,8 @@ export function Footer({ locale, dict, profile }: FooterProps) {
         <div className="grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.2fr] lg:gap-8 lg:py-20">
           <div className="max-w-sm">
             <Link href={`/${locale}`} className="group inline-flex items-center gap-3">
-              <span className="relative grid size-10 place-items-center rounded-md border border-primary/30 bg-primary/[0.08] font-mono text-sm font-bold tracking-tighter text-primary transition-colors group-hover:border-primary/60">
-                TM
+              <span className="relative grid size-10 place-items-center rounded-md border border-primary/30 bg-primary/[0.08] text-primary transition-colors group-hover:border-primary/60">
+                <LogoMark className="size-7" />
                 <span className="absolute -end-0.5 -top-0.5 size-1.5 rounded-full bg-primary shadow-[0_0_8px_var(--primary)]" />
               </span>
               <span className="flex flex-col leading-none">

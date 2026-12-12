@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Taher Mahram</title>
+
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5df0a4"/>
+      <stop offset="1" stop-color="#3ed88b"/>
+    </linearGradient>
+    <linearGradient id="glyph" x1="12" y1="16" x2="52" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0a1711"/>
+      <stop offset="1" stop-color="#05100a"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#tile)"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#e8fff4" stroke-opacity=".28" stroke-width="1.5"/>
+  <g>
+    <g fill="none" stroke="url(#glyph)" stroke-width="8" stroke-linecap="round">
+      <path d="M12 18.5H38"/>
+      <path d="M25 18.5V45.5"/>
+    </g>
+    <rect x="41.5" y="43" width="14.5" height="6.5" rx="3" fill="url(#glyph)"/>
+  </g>
+</svg>

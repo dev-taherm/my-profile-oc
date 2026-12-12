@@ -160,15 +160,52 @@ export async function GET(request: Request) {
             right: "80px",
             width: "52px",
             height: "52px",
-            borderRadius: "12px",
-            background: "rgba(92, 255, 154, 0.08)",
-            border: "1px solid rgba(92, 255, 154, 0.35)",
-            fontSize: "22px",
-            fontWeight: 700,
-            color: "#7dffb0",
+            borderRadius: "13px",
+            background: "linear-gradient(150deg, #5df0a4 0%, #3ed88b 100%)",
           }}
         >
-          TM
+          <div
+            style={{
+              display: "flex",
+              position: "relative",
+              width: "38px",
+              height: "28px",
+            }}
+          >
+            <div
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                width: "27px",
+                height: "6.5px",
+                borderRadius: "99px",
+                background: "#07130d",
+              }}
+            />
+            <div
+              style={{
+                position: "absolute",
+                top: 0,
+                left: "10.25px",
+                width: "6.5px",
+                height: "28px",
+                borderRadius: "99px",
+                background: "#07130d",
+              }}
+            />
+            <div
+              style={{
+                position: "absolute",
+                top: "22.5px",
+                left: "26.5px",
+                width: "11.5px",
+                height: "5.5px",
+                borderRadius: "99px",
+                background: "#07130d",
+              }}
+            />
+          </div>
         </div>
       </div>
     ),

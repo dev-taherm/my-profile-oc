@@ -7,6 +7,7 @@ import { Menu, Globe, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { type Locale, navItems, localeNames, locales } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
+import { LogoMark } from "@/components/shared/LogoMark";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import {
@@ -70,8 +71,8 @@ export function Header({ locale, dict }: HeaderProps) {
             className="group flex shrink-0 items-center gap-3"
             aria-label="Taher Mahram — Home"
           >
-            <span className="relative grid size-9 place-items-center rounded-md border border-primary/30 bg-primary/[0.08] font-mono text-xs font-bold tracking-tighter text-primary transition-colors group-hover:border-primary/60 group-hover:bg-primary/[0.12]">
-              TM
+            <span className="relative grid size-9 place-items-center rounded-md border border-primary/30 bg-primary/[0.08] text-primary transition-colors group-hover:border-primary/60 group-hover:bg-primary/[0.12]">
+              <LogoMark className="size-6" />
               <span className="absolute -end-0.5 -top-0.5 size-1.5 rounded-full bg-primary shadow-[0_0_8px_var(--primary)]" />
             </span>
             <span className="hidden flex-col leading-none lg:flex">
